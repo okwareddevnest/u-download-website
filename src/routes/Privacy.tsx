@@ -8,12 +8,13 @@ export default function Privacy() {
       <div className="space-y-8 text-slate-300">
         <div>
           <p className="mb-6 text-lg text-slate-200">
-            Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+            Last updated: December 25, 2026
           </p>
           
           <p className="mb-6">
             Your privacy is important to us. This Privacy Policy explains how U-Download handles 
-            information when you use our desktop application. We are committed to transparency 
+            information when you use our desktop and Android applications, including the Google Play
+            edition. We are committed to transparency 
             about our data practices.
           </p>
         </div>
@@ -37,6 +38,7 @@ export default function Privacy() {
           <p className="mb-4">U-Download stores certain information locally on your device to function properly:</p>
           <ul className="mb-4 pl-6 space-y-2">
             <li>• <strong>User Preferences:</strong> Your chosen output folder, quality settings, and theme preferences</li>
+            <li>• <strong>Download List:</strong> The links and file names of your downloads, so the list survives a restart. Clear finished items, or uninstall, to remove them</li>
             <li>• <strong>Application Settings:</strong> Window size, position, and configuration options</li>
             <li>• <strong>Temporary Files:</strong> Cached video metadata for display purposes during downloads</li>
           </ul>
@@ -52,6 +54,8 @@ export default function Privacy() {
             <li>• <strong>Video Information:</strong> When you enter a video URL, U-Download uses yt-dlp to retrieve basic metadata (title, duration, thumbnail) for display</li>
             <li>• <strong>Downloads:</strong> Files are downloaded directly to your chosen folder using aria2c and yt-dlp</li>
             <li>• <strong>Processing:</strong> Video trimming and conversion happen locally using FFmpeg</li>
+            <li>• <strong>Copied Links:</strong> If you turn on “Notice copied links”, the app reads your clipboard when you return to it, only to see whether it holds a link. The contents are never stored or sent anywhere</li>
+            <li>• <strong>Google Play Edition:</strong> Opens the link you give it, straight from your device. If it is a file, it downloads; if it is a page, the app lists the files that page links to. It contains no yt-dlp, aria2c or FFmpeg, and does not download from streaming sites</li>
             <li>• <strong>No Remote Storage:</strong> Everything happens on your device</li>
           </ul>
         </section>
@@ -59,7 +63,7 @@ export default function Privacy() {
         <section>
           <h2 className="mb-4 text-xl font-semibold text-slate-100">4. Third-Party Tools</h2>
           <p className="mb-4">
-            U-Download relies on external tools that you install separately. These tools may have 
+            Except in the Google Play edition, U-Download includes these external tools. They may have 
             their own privacy implications:
           </p>
           <ul className="mb-4 pl-6 space-y-2">
@@ -77,7 +81,8 @@ export default function Privacy() {
           <h2 className="mb-4 text-xl font-semibold text-slate-100">5. Network Communications</h2>
           <p className="mb-4">U-Download's network activity is limited to essential functions:</p>
           <ul className="mb-4 pl-6 space-y-2">
-            <li>• <strong>Update Checks:</strong> Periodic checks for new software versions (optional)</li>
+            <li>• <strong>Update Checks:</strong> Periodic checks with GitHub for new versions of the app and of yt-dlp. The Google Play edition updates only through Google Play</li>
+            <li>• <strong>Sponsor Segments:</strong> If you turn on “Skip sponsors”, a shortened code for the video is sent to SponsorBlock</li>
             <li>• <strong>Dependency Verification:</strong> Checking if required tools are available on your system</li>
             <li>• <strong>Content Access:</strong> Standard web requests to download videos (handled by yt-dlp/aria2c)</li>
           </ul>
