@@ -24,6 +24,8 @@ export function inferOSAndKindFromFilename(filename) {
   if (f.endsWith('.appimage')) return { os: 'linux', kind: 'appimage', arch }
   if (f.endsWith('.deb')) return { os: 'linux', kind: 'deb', arch }
   if (f.endsWith('.rpm')) return { os: 'linux', kind: 'rpm', arch }
+  // The macOS self-update bundle: for the app, not for people.
+  if (f.endsWith('.app.tar.gz')) return null
   if (f.endsWith('.tar.gz') || f.endsWith('.tgz') || f.endsWith('.tar')) return { os: 'linux', kind: 'tar', arch }
   if (f.endsWith('.zip')) return { os: 'mac', kind: 'zip', arch }
   return null

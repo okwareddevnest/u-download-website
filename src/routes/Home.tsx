@@ -4,6 +4,7 @@ import { loadReleases } from '../lib/releases'
 import MarqueeBackground from '../components/MarqueeBackground'
 import { DownloadCount } from '../components/DownloadCount'
 import { CardContainer, CardBody, CardItem } from '@/components/ui/3d-card'
+import { AndroidIcon } from '../components/AndroidDownload'
 import { isAndroidDevice } from '../lib/android'
 
 export default function Home() {
@@ -17,13 +18,21 @@ export default function Home() {
               <LatestBadge />
               <h1 className="mb-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">U-Download</h1>
               <p className="mb-4 sm:mb-6 text-base sm:text-lg text-white/90">
-                Fast & Beautiful YouTube Downloader for Windows, macOS, Linux and Android. Paste a link — or tap Share in
-                YouTube on your phone — trim the exact segment you need, pick the best quality, and save.
+                Videos, files and torrents in one app, for Windows, macOS, Linux and Android. Paste a link, or share one
+                from your phone, trim the exact part you need, and save.
               </p>
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-3 sm:gap-4 whitespace-nowrap">
                 <NavLink to="/download" className="btn-primary w-full sm:w-auto text-center">
                   {isAndroidDevice() ? 'Get the Android app' : 'Download U-Download'}
                 </NavLink>
+                {!isAndroidDevice() && (
+                  <a
+                    href="/download#android"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium text-white ring-1 ring-white/20 hover:bg-white/10 sm:w-auto"
+                  >
+                    <AndroidIcon className="h-5 w-5" /> Android app
+                  </a>
+                )}
                 <a href="#features" className="rounded-lg bg-white/10 px-4 py-2 font-medium text-white shadow-sm ring-1 ring-white/20 backdrop-blur hover:bg-white/20 w-full sm:w-auto text-center">
                   Learn more
                 </a>
@@ -53,8 +62,8 @@ export default function Home() {
         <div className="container-app grid gap-4 sm:gap-6 py-8 sm:py-12 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" style={{ zIndex: 10 }}>
         {[
           {
-            title: 'One‑click downloads',
-            body: 'Paste a URL, choose quality, and save to your folder.',
+            title: 'One box for everything',
+            body: 'Paste a video page, a direct file link, a torrent or a magnet link. Paste a whole list and they all queue.',
           },
           {
             title: 'Trim & clip',
@@ -64,10 +73,14 @@ export default function Home() {
             title: 'Quality‑aware downloads',
             body: 'Automatically picks the best available resolution (4K/1080p/720p) with sensible file sizes.',
           },
+          {
+            title: 'Pick up where you stopped',
+            body: 'Pause, quit, even restart your computer. Your list comes back and downloads carry on from their last byte.',
+          },
           { title: 'Privacy friendly', body: 'No accounts or tracking on the download URLs.' },
           {
             title: 'Cross‑platform',
-            body: 'Windows, macOS (Intel/Apple Silicon) and Linux AppImage/Deb/RPM.',
+            body: 'Windows, macOS (Intel and Apple Silicon), Linux (AppImage, Deb, RPM) and Android 7 or newer.',
           }
         ].map((f) => (
           <CardContainer key={f.title}>

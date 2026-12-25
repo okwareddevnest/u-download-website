@@ -13,10 +13,10 @@ export default function App() {
     <BrowserRouter>
       <div className="flex min-h-full flex-col">
         <header className="relative border-b border-slate-800/60 bg-slate-950" style={{ zIndex: 50 }}>
-          <div className="container-app flex items-center justify-between py-4">
+          <div className="container-app flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">
             <NavLink to="/" className="flex items-center gap-3">
               <Logo className="h-8 w-8" />
-              <span className="text-lg font-semibold tracking-tight text-white">U-Download</span>
+              <span className="whitespace-nowrap text-lg font-semibold tracking-tight text-white">U-Download</span>
             </NavLink>
             <nav className="flex items-center gap-6 text-sm font-medium">
               <NavLink className={({isActive})=>isActive? 'text-indigo-600 font-semibold' : 'text-slate-300 hover:text-indigo-400 font-medium'} to="/download">Download</NavLink>

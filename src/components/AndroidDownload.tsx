@@ -1,5 +1,5 @@
 import React from 'react'
-import { siAndroid } from 'simple-icons'
+import { siAndroid, siGoogleplay } from 'simple-icons'
 import {
   ANDROID_APK_URL,
   ANDROID_MIN_VERSION,
@@ -26,8 +26,23 @@ export function AndroidIcon({ className = 'h-6 w-6' }: { className?: string }) {
 const STEPS = [
   'Download the APK on your phone.',
   'Open it. When Android asks, allow installs from your browser or Files app.',
-  'In YouTube, tap Share → U-Download, then Download.',
+  'In any app, tap Share → U-Download, then Download.',
 ]
+
+function QrCode({ src, label }: { src: string; label: string }) {
+  return (
+    <figure className="flex flex-col items-center gap-2">
+      <img
+        src={src}
+        alt={`QR code for the U-Download Android app: ${label}`}
+        width={168}
+        height={168}
+        className="rounded-lg bg-white p-2"
+      />
+      <figcaption className="text-xs text-slate-400">{label}</figcaption>
+    </figure>
+  )
+}
 
 /**
  * The Android download: one APK for every phone, behind a link that never
@@ -68,8 +83,8 @@ export function AndroidDownload() {
             U-Download for Android
           </h2>
           <p className="mb-4 text-slate-300">
-            Share any YouTube video to U-Download and it saves straight to your phone, in the background, with the same
-            fast engine as the desktop app.
+            Share a link to U-Download and it saves straight to your phone, in the background. Pause a download, close
+            the app, and pick it up later where it stopped.
           </p>
 
           {state.phase === 'loading' && <p className="text-slate-400">Checking the latest version…</p>}
@@ -93,6 +108,23 @@ export function AndroidDownload() {
                 {size && <span>{size}</span>}
                 {release?.date && <span>Released {new Date(release.date).toDateString()}</span>}
               </div>
+              {release?.playUrl && (
+                <div className="mb-6">
+                  <a
+                    href={release.playUrl}
+                    className="btn-primary inline-flex items-center gap-2"
+                  >
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden>
+                      <path fill="currentColor" d={siGoogleplay.path} />
+                    </svg>
+                    Get it on Google Play
+                  </a>
+                  <p className="mt-3 text-sm text-slate-400">
+                    The Google Play edition saves the files that websites offer, and updates by itself. For YouTube and
+                    other streaming sites, use the APK below.
+                  </p>
+                </div>
+              )}
               <div className="mb-6 flex flex-wrap items-center gap-3">
                 <a href={release?.url || ANDROID_APK_URL} className="btn-primary" aria-label="Download the Android APK">
                   Download APK
@@ -116,16 +148,10 @@ export function AndroidDownload() {
         </div>
 
         {!onPhone && state.phase !== 'unreleased' && state.phase !== 'loading' && (
-          <figure className="flex shrink-0 flex-col items-center gap-2">
-            <img
-              src="/images/android-qr.svg"
-              alt="QR code linking to the U-Download Android APK"
-              width={168}
-              height={168}
-              className="rounded-lg bg-white p-2"
-            />
-            <figcaption className="text-xs text-slate-400">Scan with your phone</figcaption>
-          </figure>
+          <div className="flex shrink-0 flex-row flex-wrap gap-6 md:flex-col">
+            {release?.playUrl && <QrCode src="/images/play-qr.svg" label="Google Play" />}
+            <QrCode src="/images/android-qr.svg" label={release?.playUrl ? 'APK' : 'Scan with your phone'} />
+          </div>
         )}
       </div>
     </section>

@@ -67,6 +67,12 @@ export default function Download() {
     })()
   }, [])
 
+  // `/download#android`: the section exists only once the installers above it
+  // have loaded, too late for the browser's own jump.
+  React.useEffect(() => {
+    if (!state.loading && window.location.hash === '#android') document.getElementById('android')?.scrollIntoView()
+  }, [state.loading])
+
   const { arch: effectiveArch, assumed } = resolveArch(state.platform, state.arch)
   const archOptions = availableArchs(state.assets, state.platform)
   const selected = React.useMemo(
@@ -89,7 +95,7 @@ export default function Download() {
     <div className="container-app py-12">
       <h1 className="mb-2 text-3xl font-bold text-slate-100">Download U-Download</h1>
       {onPhone && (
-        <div className="mb-12">
+        <div id="android" className="mb-12">
           <AndroidDownload />
         </div>
       )}
@@ -158,7 +164,7 @@ export default function Download() {
                 Recommended for {state.platform}
                 {selected.arch && <> · {formatArchLabel(state.platform, selected.arch)}</>}
               </div>
-              <div className="mb-4 text-xl font-semibold text-slate-100">{selected.filename}</div>
+              <div className="mb-4 break-all text-xl font-semibold text-slate-100">{selected.filename}</div>
               <div className="mb-6 flex flex-wrap items-center gap-4 text-sm text-slate-400">
                 {state.latestVersion && <span>Version {state.latestVersion}</span>}
                 {state.latestDate && <span>Released {new Date(state.latestDate).toDateString()}</span>}
@@ -216,11 +222,11 @@ export default function Download() {
             <h2 className="mb-4 text-lg font-semibold text-slate-100">All assets</h2>
             <div className="grid gap-3">
               {state.assets.map((a) => (
-                <div key={a.url} className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-900/30 p-3 text-sm">
-                  <div className="flex items-center gap-3">
+                <div key={a.url} className="flex items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-900/30 p-3 text-sm">
+                  <div className="flex min-w-0 items-center gap-3">
                     <OSIcon os={a.os} />
-                    <div>
-                      <div className="font-medium text-slate-100">{a.filename}</div>
+                    <div className="min-w-0">
+                      <div className="break-all font-medium text-slate-100">{a.filename}</div>
                       <div className="text-slate-400">
                         {formatAssetType(a)}
                         {a.arch && <> · {formatArchLabel(a.os, a.arch)}</>}
@@ -243,7 +249,7 @@ export default function Download() {
       )}
 
       {!onPhone && (
-        <div className="mt-12">
+        <div id="android" className="mt-12 scroll-mt-6">
           <AndroidDownload />
         </div>
       )}

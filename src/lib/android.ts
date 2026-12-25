@@ -10,6 +10,8 @@ export type AndroidRelease = {
   sizeBytes?: number
   url: string
   releaseUrl?: string
+  /** Set only while the Google Play listing is public. */
+  playUrl?: string | null
 }
 
 const REPO = 'DecodeDedan/U-Download'
