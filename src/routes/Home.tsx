@@ -18,8 +18,8 @@ export default function Home() {
               <LatestBadge />
               <h1 className="mb-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">U-Download</h1>
               <p className="mb-4 sm:mb-6 text-base sm:text-lg text-white/90">
-                Videos, files and torrents in one app, for Windows, macOS, Linux and Android. Paste a link, or share one
-                from your phone, trim the exact part you need, and save.
+                Videos, files and torrents in one app for Windows, macOS and Linux. Paste a link, trim the exact part you
+                need, and save. On your phone, a download manager for Android.
               </p>
               <div className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-3 sm:gap-4 whitespace-nowrap">
                 <NavLink to="/download" className="btn-primary w-full sm:w-auto text-center">
@@ -80,7 +80,7 @@ export default function Home() {
           { title: 'Privacy friendly', body: 'No accounts or tracking on the download URLs.' },
           {
             title: 'Cross‑platform',
-            body: 'Windows, macOS (Intel and Apple Silicon), Linux (AppImage, Deb, RPM) and Android 7 or newer.',
+            body: 'Windows, macOS (Intel and Apple Silicon) and Linux (AppImage, Deb, RPM). A lighter app for Android 7 or newer.',
           }
         ].map((f) => (
           <CardContainer key={f.title}>

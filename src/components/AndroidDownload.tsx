@@ -1,19 +1,6 @@
 import React from 'react'
 import { siAndroid, siGoogleplay } from 'simple-icons'
-import {
-  ANDROID_APK_URL,
-  ANDROID_MIN_VERSION,
-  formatSize,
-  isAndroidDevice,
-  loadAndroidRelease,
-  type AndroidRelease,
-} from '../lib/android'
-
-type State =
-  | { phase: 'loading' }
-  | { phase: 'ready'; release: AndroidRelease }
-  | { phase: 'unreleased' }
-  | { phase: 'error'; message: string }
+import { ANDROID_MIN_VERSION, INVITE_URL, PLAY_TEST_URL, isAndroidDevice, loadPlayUrl } from '../lib/android'
 
 export function AndroidIcon({ className = 'h-6 w-6' }: { className?: string }) {
   return (
@@ -23,51 +10,73 @@ export function AndroidIcon({ className = 'h-6 w-6' }: { className?: string }) {
   )
 }
 
-const STEPS = [
-  'Download the APK on your phone.',
-  'Open it. When Android asks, allow installs from your browser or Files app.',
-  'In any app, tap Share → U-Download, then Download.',
+const TEST_STEPS = [
+  'Ask to join with the Gmail address you use on Google Play.',
+  'We reply once you are added. Open the test on your phone and accept.',
+  'Install U-Download from Google Play and keep it for at least 14 days.',
 ]
 
-function QrCode({ src, label }: { src: string; label: string }) {
+/** Google's own badge. Its rules allow it only as a link to a public listing. */
+function PlayBadge({ url }: { url: string }) {
   return (
-    <figure className="flex flex-col items-center gap-2">
-      <img
-        src={src}
-        alt={`QR code for the U-Download Android app: ${label}`}
-        width={168}
-        height={168}
-        className="rounded-lg bg-white p-2"
-      />
-      <figcaption className="text-xs text-slate-400">{label}</figcaption>
-    </figure>
+    <>
+      <a
+        href={url}
+        className="-ml-3 inline-block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+      >
+        <img src="/images/google-play-badge.png" alt="Get it on Google Play" width={222} height={86} />
+      </a>
+      <p className="mt-2 text-xs text-slate-400">Google Play and the Google Play logo are trademarks of Google LLC.</p>
+    </>
   )
 }
 
-/**
- * The Android download: one APK for every phone, behind a link that never
- * changes. On a computer it also shows a QR code to scan with the phone.
- */
+function JoinTest() {
+  return (
+    <>
+      <p className="mb-4 flex items-center gap-2 font-medium text-slate-100">
+        <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden>
+          <path fill="currentColor" d={siGoogleplay.path} />
+        </svg>
+        Now in testing on Google Play
+      </p>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <a href={INVITE_URL} className="btn-primary min-h-11">
+          Ask to join the test
+        </a>
+        <a
+          href={PLAY_TEST_URL}
+          className="inline-flex min-h-11 items-center rounded-lg border border-slate-700 px-4 py-2 text-slate-300 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+        >
+          I’ve been added
+        </a>
+      </div>
+      <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-300">
+        {TEST_STEPS.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+    </>
+  )
+}
+
+/** The Android app: Google Play's badge once the listing is public, an invitation to the test before. */
 export function AndroidDownload() {
-  const [state, setState] = React.useState<State>({ phase: 'loading' })
+  // undefined while the check runs; a failed check falls back to the test.
+  const [playUrl, setPlayUrl] = React.useState<string | null | undefined>(undefined)
   const onPhone = React.useMemo(isAndroidDevice, [])
 
   React.useEffect(() => {
     let cancelled = false
-    loadAndroidRelease()
-      .then((release) => {
-        if (!cancelled) setState(release ? { phase: 'ready', release } : { phase: 'unreleased' })
-      })
-      .catch((e: unknown) => {
-        if (!cancelled) setState({ phase: 'error', message: e instanceof Error ? e.message : 'Could not load' })
+    loadPlayUrl()
+      .catch(() => null)
+      .then((url) => {
+        if (!cancelled) setPlayUrl(url)
       })
     return () => {
       cancelled = true
     }
   }, [])
-
-  const release = state.phase === 'ready' ? state.release : null
-  const size = formatSize(release?.sizeBytes)
 
   return (
     <section
@@ -82,76 +91,28 @@ export function AndroidDownload() {
           <h2 id="android-heading" className="mb-2 text-xl font-semibold text-slate-100">
             U-Download for Android
           </h2>
-          <p className="mb-4 text-slate-300">
-            Share a link to U-Download and it saves straight to your phone, in the background. Pause a download, close
-            the app, and pick it up later where it stopped.
+          <p className="mb-6 max-w-prose text-slate-300">
+            Save the videos, music and files that websites offer. Share a page to U-Download, pick what you want, and it
+            downloads in the background. It does not download from YouTube or other streaming sites.
           </p>
-
-          {state.phase === 'loading' && <p className="text-slate-400">Checking the latest version…</p>}
-
-          {state.phase === 'unreleased' && (
-            <p className="rounded-lg border border-slate-700 p-3 text-slate-300">
-              The Android app is on its way. Its first release will appear here.
-            </p>
-          )}
-
-          {state.phase === 'error' && (
-            <p className="mb-4 text-sm text-slate-400">
-              Couldn’t check the version just now ({state.message}). The download link below still works.
-            </p>
-          )}
-
-          {(release || state.phase === 'error') && (
-            <>
-              <div className="mb-4 flex flex-wrap items-center gap-4 text-sm text-slate-400">
-                {release && <span>Version {release.version}</span>}
-                {size && <span>{size}</span>}
-                {release?.date && <span>Released {new Date(release.date).toDateString()}</span>}
-              </div>
-              {release?.playUrl && (
-                <div className="mb-6">
-                  <a
-                    href={release.playUrl}
-                    className="btn-primary inline-flex items-center gap-2"
-                  >
-                    <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden>
-                      <path fill="currentColor" d={siGoogleplay.path} />
-                    </svg>
-                    Get it on Google Play
-                  </a>
-                  <p className="mt-3 text-sm text-slate-400">
-                    The Google Play edition saves the files that websites offer, and updates by itself. For YouTube and
-                    other streaming sites, use the APK below.
-                  </p>
-                </div>
-              )}
-              <div className="mb-6 flex flex-wrap items-center gap-3">
-                <a href={release?.url || ANDROID_APK_URL} className="btn-primary" aria-label="Download the Android APK">
-                  Download APK
-                </a>
-                {release?.releaseUrl && (
-                  <a
-                    href={release.releaseUrl}
-                    className="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:bg-slate-800"
-                  >
-                    Release notes &amp; smaller builds
-                  </a>
-                )}
-              </div>
-              <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-300">
-                {STEPS.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-            </>
-          )}
+          <div className={playUrl === undefined ? 'min-h-44' : undefined} aria-busy={playUrl === undefined}>
+            {playUrl === undefined && <p className="text-slate-400">Checking Google Play…</p>}
+            {playUrl && <PlayBadge url={playUrl} />}
+            {playUrl === null && <JoinTest />}
+          </div>
         </div>
 
-        {!onPhone && state.phase !== 'unreleased' && state.phase !== 'loading' && (
-          <div className="flex shrink-0 flex-row flex-wrap gap-6 md:flex-col">
-            {release?.playUrl && <QrCode src="/images/play-qr.svg" label="Google Play" />}
-            <QrCode src="/images/android-qr.svg" label={release?.playUrl ? 'APK' : 'Scan with your phone'} />
-          </div>
+        {!onPhone && playUrl && (
+          <figure className="flex shrink-0 flex-col items-center gap-2">
+            <img
+              src="/images/play-qr.svg"
+              alt="QR code that opens U-Download on Google Play"
+              width={168}
+              height={168}
+              className="rounded-lg bg-white p-2"
+            />
+            <figcaption className="text-xs text-slate-400">Scan with your phone</figcaption>
+          </figure>
         )}
       </div>
     </section>
